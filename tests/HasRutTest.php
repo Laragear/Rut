@@ -132,6 +132,16 @@ class HasRutTest extends TestCase
         DummyModel::findRutOrFail(['20490006K', $rut]);
     }
 
+    public function test_model_finds_rut_or_fails_with_same_rut_in_different_formats(): void
+    {
+        $rut = $this->model->first()->rut;
+
+        static::assertCount(1, DummyModel::findRutOrFail([
+            $rut->format(RutFormat::Basic),
+            $rut->format(RutFormat::Strict),
+        ]));
+    }
+
     public function test_exception_model_finds_rut_or_fails_invalid_rut(): void
     {
         $this->expectException(EmptyRutException::class);
@@ -478,6 +488,15 @@ class HasRutTest extends TestCase
 
     public function test_where_rut_is_temporal(): void
     {
+        static::assertEmpty(DummyModel::whereRutIsTemporal()->get());
+
+        DummyModel::make()->forceFill([
+            'name' => $rut = Rut::fromNum(Rut::COMPANY_BASE),
+            'email' => "$rut@email.com",
+            'password' => '123456',
+            'rut' => $rut,
+        ])->save();
+
         static::assertEmpty(DummyModel::whereRutIsTemporal()->get());
 
         DummyModel::make()->forceFill([

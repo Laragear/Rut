@@ -154,7 +154,9 @@ class Generator
         $min = max(0, $min);
         $max = max($min, $max);
 
-        static::validateIterationsUnderBoundaries($iterations, $min, $max);
+        if ($unique) {
+            static::validateIterationsUnderBoundaries($iterations, $min, $max);
+        }
 
         $results = [];
 
@@ -177,9 +179,9 @@ class Generator
      */
     protected static function validateIterationsUnderBoundaries(int $iterations, int $min, int $max): void
     {
-        $possible = $max - $min;
+        $possible = $max - $min + 1;
 
-        if ($min !== $max && $possible < $iterations) {
+        if ($possible < $iterations) {
             throw new LogicException("The set $iterations iterations exceeds the possible $possible iterations.");
         }
     }

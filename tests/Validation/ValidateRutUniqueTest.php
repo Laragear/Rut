@@ -2,7 +2,9 @@
 
 namespace Tests\Validation;
 
+use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Laragear\Rut\Rut;
 use Laragear\Rut\ValidatesRut;
@@ -46,6 +48,26 @@ class ValidateRutUniqueTest extends TestCase
         ]);
 
         static::assertTrue($validator->fails());
+    }
+
+    public function test_unique_with_ignore_id_does_not_add_stray_where(): void
+    {
+        $user = User::inRandomOrder()->first();
+
+        DB::connection('testing')->enableQueryLog();
+
+        $validator = Validator::make([
+            'rut' => Rut::parse($user->rut_num.$user->rut_vd)->format(),
+        ], [
+            'rut' => 'rut_unique:testing.users,rut_num,rut_vd,'.$user->getKey().',id',
+        ]);
+
+        static::assertFalse($validator->fails());
+
+        $log = DB::connection('testing')->getQueryLog();
+
+        static::assertCount(1, $log);
+        static::assertSame([$user->rut_num, strtoupper($user->rut_vd), (string) $user->getKey()], $log[0]['bindings']);
     }
 
     public function test_returns_message(): void

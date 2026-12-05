@@ -119,7 +119,9 @@ class RutScope implements Scope
         $rut = $rut instanceof Arrayable ? $rut->toArray() : $rut;
 
         if (is_countable($rut)) {
-            if (count($result) === BaseCollection::wrap($rut)->unique()->count()) {
+            $unique = BaseCollection::wrap($rut)->map(static fn (int|string|Rut $r): int => Rut::split($r)[0])->unique();
+
+            if (count($result) === $unique->count()) {
                 return $result;
             }
         } elseif ($result !== null) {
@@ -360,7 +362,7 @@ class RutScope implements Scope
     {
         return $builder->where(static function (Builder $builder): void {
             $builder->where([
-                [$builder->getModel()->getQualifiedRutNumColumn(), '>=', Rut::COMPANY_BASE], // @phpstan-ignore-line
+                [$builder->getModel()->getQualifiedRutNumColumn(), '>=', Rut::TEMPORAL_BASE], // @phpstan-ignore-line
                 [$builder->getModel()->getQualifiedRutNumColumn(), '<', Rut::MAX], // @phpstan-ignore-line
             ]);
         }, null, null, $boolean);
