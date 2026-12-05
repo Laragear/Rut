@@ -241,9 +241,7 @@ class ValidatesRut
                 $query->where($wheres[1] ?? 'id', '!=', $wheres[0]);
             });
 
-        if (count($wheres) > 2) {
-            unset($wheres[0], $wheres[1]);
-        }
+        unset($wheres[0], $wheres[1]);
 
         return static::addExtraWheres($query, $wheres);
     }

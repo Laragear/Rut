@@ -122,11 +122,11 @@ class GeneratorTest extends TestCase
 
     public function test_doesnt_throws_if_possible_combinations_more_than_iterations(): void
     {
-        $collection = $this->generator->between(10000, 10010)->make(10);
+        $collection = $this->generator->unique()->between(10000, 10010)->make(11);
 
-        static::assertCount(10, $collection);
+        static::assertCount(11, $collection);
 
-        $collection = $this->generator->between(10000, 10010)->make(9);
+        $collection = $this->generator->unique()->between(10000, 10010)->make(9);
 
         static::assertCount(9, $collection);
     }
@@ -134,9 +134,22 @@ class GeneratorTest extends TestCase
     public function test_exception_if_possible_combinations_less_than_iterations(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('The set 11 iterations exceeds the possible 10 iterations.');
+        $this->expectExceptionMessage('The set 12 iterations exceeds the possible 11 iterations.');
 
-        $this->generator->between(10000, 10010)->make(11);
+        $this->generator->unique()->between(10000, 10010)->make(12);
+    }
+
+    public function test_exception_if_unique_and_min_equals_max_with_many_iterations(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('The set 2 iterations exceeds the possible 1 iterations.');
+
+        $this->generator->unique()->between(10000, 10000)->make(2);
+    }
+
+    public function test_non_unique_can_exceed_possible_combinations(): void
+    {
+        static::assertCount(20, $this->generator->between(10000, 10010)->make(20));
     }
 
     public function test_can_make_unique_ruts(): void
