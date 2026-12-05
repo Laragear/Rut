@@ -33,7 +33,7 @@ class RutColumnTest extends TestCase
 
     protected function model(array $attributes = ['rut_num' => 18765432, 'rut_vd' => 1]): Model
     {
-        return new class($attributes) extends Model
+        return new class(['id' => 1, ...$attributes]) extends Model
         {
             use HasRut;
             protected $guarded = [];
@@ -43,10 +43,11 @@ class RutColumnTest extends TestCase
     protected function rutColumn(string $name = 'rut')
     {
         $hasTable = Mockery::mock(HasTable::class);
-        $hasTable->expects('getTableRecordKey')->andReturn(1)->atLeast()->once();
+        $hasTable->shouldReceive('getTableRecordKey')->andReturn(1);
 
         $table = Mockery::mock(Table::class);
-        $table->expects('getLivewire')->andReturn($hasTable)->atLeast()->once();
+        $table->shouldReceive('getLivewire')->andReturn($hasTable);
+        $table->shouldReceive('hasPivotRecordKeys')->andReturn(false);
 
         $column = (new RutColumn($name));
         $column->table($table);
